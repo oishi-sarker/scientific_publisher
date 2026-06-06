@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Researchers — SciPub Database</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="contact-items">
+      <div class="contact-item"><span>✉</span><span>editor@scipub-institute.edu</span></div>
+      <div class="contact-item"><span>📞</span><span>Ext. +1-800-SCI-PUB</span></div>
+    </div>
+    <span>Central Research Institute Publication Database</span>
+  </div>
+</div>
+
+<header>
+  <div class="nav-inner">
+    <a href="../index.html" class="logo">
+      <div class="logo-icon">SP</div>
+      <div class="logo-text">
+        <strong>SciPub Database</strong>
+        <small>Central Research Institute</small>
+      </div>
+    </a>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+    <nav>
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="journals.html" class="nav-link">Journal Issues</a>
+      <a href="papers.html" class="nav-link">Research Papers</a>
+      <a href="researchers.html" class="nav-link active">Researchers</a>
+      <a href="equipment.html" class="nav-link">Lab Equipment</a>
+      <a href="reports.html" class="nav-link">Reports</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-wrapper">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:8px;">
+    <div>
+      <div class="page-title">👩‍🔬 Researchers</div>
+      <div class="page-subtitle">All institute researchers — click a card to see papers, equipment skills & journals edited</div>
+    </div>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add Researcher</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="icon">🔍</span>
+      <input class="search-input" id="res-search" placeholder="Search by name or office…" oninput="debouncedLoad()" />
+    </div>
+  </div>
+
+  <div id="researchers-container"><div class="spinner"></div></div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="res-detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="rd-name">Researcher Details</h2>
+      <button class="modal-close" onclick="closeModal('res-detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="res-detail-body"></div>
+  </div>
+</div>
+
+<!-- ADD RESEARCHER MODAL -->
+<div class="modal-backdrop" id="add-res-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add Researcher</h2>
+      <button class="modal-close" onclick="closeModal('add-res-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-control" id="r-name" placeholder="e.g., Dr. Jane Smith" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Office *</label>
+        <select class="form-control" id="r-office"></select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('add-res-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addResearcher()">Save Researcher</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT RESEARCHER MODAL -->
+<div class="modal-backdrop" id="edit-res-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Edit Researcher</h2>
+      <button class="modal-close" onclick="closeModal('edit-res-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="er-id" />
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-control" id="er-name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Office *</label>
+        <select class="form-control" id="er-office"></select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('edit-res-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditRes()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col"><h4>SciPub Database</h4><p>Central Research Institute</p></div>
+    <div class="footer-col"><h4>Browse</h4>
+      <a href="journals.html">Journal Issues</a>
+      <a href="papers.html">Research Papers</a>
+      <a href="researchers.html">Researchers</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Central Research Institute — Scientific Publication Database</div>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+const debouncedLoad = debounce(loadResearchers);
+
+async function loadResearchers() {
+  const search = document.getElementById('res-search').value;
+  const c = document.getElementById('researchers-container');
+  c.innerHTML = spinner();
+  try {
+    const rs = await API.get('researchers', { search });
+    if (!rs.length) { c.innerHTML = emptyState('No researchers found'); return; }
+    c.innerHTML = `<div class="researcher-grid">${rs.map(resCard).join('')}</div>`;
+  } catch(e) { c.innerHTML = emptyState('Failed to load'); }
+}
+
+function resCard(r) {
+  return `
+    <div class="researcher-card" onclick="viewResearcher(${r.employee_id})">
+      <div style="display:flex;align-items:flex-start;gap:12px;">
+        <div class="researcher-avatar">${initials(r.name)}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="researcher-name">${r.name}</div>
+          <div class="researcher-info">🏢 <span style="overflow:hidden;text-overflow:ellipsis;">${r.office_address}</span></div>
+          <div class="researcher-info">📞 Ext. ${r.phone_extension}</div>
+        </div>
+      </div>
+      <div class="researcher-stats">
+        <div class="researcher-stat">
+          <div class="stat-val">${r.paper_count}</div>
+          <div class="stat-lbl">Papers</div>
+        </div>
+        <div class="researcher-stat">
+          <div class="stat-val">${r.journals_edited}</div>
+          <div class="stat-lbl">Edited</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;">
+        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="event.stopPropagation();editRes(${r.employee_id})">Edit</button>
+        <button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();deleteRes(${r.employee_id})">Delete</button>
+      </div>
+    </div>
+  `;
+}
+
+async function viewResearcher(id) {
+  openModal('res-detail-modal');
+  document.getElementById('res-detail-body').innerHTML = spinner();
+  try {
+    const r = await API.get('researchers', { id });
+    document.getElementById('rd-name').textContent = r.name;
+    document.getElementById('res-detail-body').innerHTML = `
+      <div class="detail-section">
+        <h4>Researcher Profile</h4>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:1.2rem;font-weight:700;flex-shrink:0;">${initials(r.name)}</div>
+          <div>
+            <div style="font-family:'Merriweather',serif;font-size:1.05rem;font-weight:700;color:var(--navy);">${r.name}</div>
+            <div style="font-size:0.82rem;color:var(--gray-500);">Employee ID: #${r.employee_id}</div>
+          </div>
+        </div>
+        <div class="detail-row"><span class="lbl">Office</span><span class="val">🏢 ${r.office_address}</span></div>
+        <div class="detail-row"><span class="lbl">Phone Extension</span><span class="val">📞 ${r.phone_extension}</span></div>
+      </div>
+
+      <div class="detail-section">
+        <h4>Research Papers Authored (${r.papers.length})</h4>
+        ${r.papers.length === 0 ? '<p style="color:var(--gray-500);font-size:0.85rem;">No papers authored yet.</p>' :
+          r.papers.map(p => `
+            <div style="padding:10px;background:var(--gray-50);border-radius:8px;margin-bottom:6px;border:1px solid var(--gray-200);">
+              <div style="font-size:0.88rem;font-weight:700;color:var(--navy);margin-bottom:3px;">${p.title} ${p.lead_author_id == id ? '<span style="color:var(--teal);font-size:0.76rem;">(Lead)</span>' : ''}</div>
+              <div style="font-size:0.78rem;color:var(--gray-500);">📚 ${p.journal_title}</div>
+            </div>
+          `).join('')}
+      </div>
+
+      <div class="detail-section">
+        <h4>Lab Equipment Skills (${r.equipment.length})</h4>
+        ${r.equipment.length === 0 ? '<p style="color:var(--gray-500);font-size:0.85rem;">No equipment skills recorded.</p>' :
+          `<div style="display:flex;flex-wrap:wrap;gap:8px;">
+            ${r.equipment.map(e => `<span class="tag tag-teal" style="padding:5px 12px;">🔬 ${e.name} <small>(${e.calibration_standard})</small></span>`).join('')}
+          </div>`}
+      </div>
+
+      <div class="detail-section">
+        <h4>Journals Edited as Editor-in-Chief (${r.journals_edited.length})</h4>
+        ${r.journals_edited.length === 0 ? '<p style="color:var(--gray-500);font-size:0.85rem;">Not editing any journals.</p>' :
+          r.journals_edited.map(j => `
+            <div style="padding:10px;background:var(--teal-pale);border-radius:8px;margin-bottom:6px;border:1px solid #b2dfdb;">
+              <div style="font-size:0.88rem;font-weight:700;color:var(--teal-dark);">${j.title}</div>
+              <div style="font-size:0.78rem;color:var(--gray-500);">${fmtDate(j.publication_date)} &nbsp;|&nbsp; <span class="tag ${j.format === 'Online' ? 'tag-online' : 'tag-print'}" style="font-size:0.7rem;">${j.format}</span></div>
+            </div>
+          `).join('')}
+      </div>
+    `;
+  } catch(e) { document.getElementById('res-detail-body').innerHTML = '<p>Failed to load.</p>'; }
+}
+
+let allOffices = [];
+async function loadOfficeOptions(selectId, selected = null) {
+  if (!allOffices.length) allOffices = await API.get('offices');
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = allOffices.map(o => `<option value="${o.office_address}" ${o.office_address === selected ? 'selected' : ''}>${o.office_address} (Ext. ${o.phone_extension})</option>`).join('');
+}
+
+async function openAddModal() {
+  await loadOfficeOptions('r-office');
+  openModal('add-res-modal');
+}
+
+async function addResearcher() {
+  const data = {
+    name: document.getElementById('r-name').value.trim(),
+    office_address: document.getElementById('r-office').value
+  };
+  if (!data.name) { showToast('Name is required', 'error'); return; }
+  const res = await API.post('researchers', data);
+  if (res.success) { showToast('Researcher added!'); closeModal('add-res-modal'); loadResearchers(); }
+  else showToast(res.error || 'Failed', 'error');
+}
+
+async function editRes(id) {
+  const r = await API.get('researchers', { id });
+  document.getElementById('er-id').value = r.employee_id;
+  document.getElementById('er-name').value = r.name;
+  await loadOfficeOptions('er-office', r.office_address);
+  openModal('edit-res-modal');
+}
+
+async function saveEditRes() {
+  const id = document.getElementById('er-id').value;
+  const data = {
+    name: document.getElementById('er-name').value.trim(),
+    office_address: document.getElementById('er-office').value
+  };
+  const res = await API.put('researchers', id, data);
+  if (res.success) { showToast('Researcher updated!'); closeModal('edit-res-modal'); loadResearchers(); }
+  else showToast('Failed', 'error');
+}
+
+async function deleteRes(id) {
+  if (!confirm('Delete this researcher? This may affect papers and journals they are linked to.')) return;
+  const res = await API.delete('researchers', id);
+  if (res.success) { showToast('Researcher deleted'); loadResearchers(); }
+  else showToast('Failed', 'error');
+}
+
+loadResearchers();
+</script>
+</body>
+</html>

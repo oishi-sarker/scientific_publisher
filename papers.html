@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Papers — SciPub Database</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="contact-items">
+      <div class="contact-item"><span>✉</span><span>editor@scipub-institute.edu</span></div>
+      <div class="contact-item"><span>📞</span><span>Ext. +1-800-SCI-PUB</span></div>
+    </div>
+    <span>Central Research Institute Publication Database</span>
+  </div>
+</div>
+
+<header>
+  <div class="nav-inner">
+    <a href="../index.html" class="logo">
+      <div class="logo-icon">SP</div>
+      <div class="logo-text">
+        <strong>SciPub Database</strong>
+        <small>Central Research Institute</small>
+      </div>
+    </a>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+    <nav>
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="journals.html" class="nav-link">Journal Issues</a>
+      <a href="papers.html" class="nav-link active">Research Papers</a>
+      <a href="researchers.html" class="nav-link">Researchers</a>
+      <a href="equipment.html" class="nav-link">Lab Equipment</a>
+      <a href="reports.html" class="nav-link">Reports</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-wrapper">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:8px;">
+    <div>
+      <div class="page-title">📄 Research Papers</div>
+      <div class="page-subtitle">Browse all published research papers — click a paper to see all authors</div>
+    </div>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add Research Paper</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="icon">🔍</span>
+      <input class="search-input" id="paper-search" placeholder="Search by title, author, or journal…" oninput="debouncedLoad()" />
+    </div>
+  </div>
+
+  <div id="papers-container"><div class="spinner"></div></div>
+</div>
+
+<!-- PAPER DETAIL MODAL -->
+<div class="modal-backdrop" id="paper-detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Research Paper Details</h2>
+      <button class="modal-close" onclick="closeModal('paper-detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="paper-detail-body"></div>
+  </div>
+</div>
+
+<!-- ADD PAPER MODAL -->
+<div class="modal-backdrop" id="add-paper-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add Research Paper</h2>
+      <button class="modal-close" onclick="closeModal('add-paper-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Paper Title *</label>
+        <input class="form-control" id="p-title" placeholder="e.g., Graphene Nanostructures for Energy Storage" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lead Author *</label>
+        <select class="form-control" id="p-lead-author"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Journal Issue (Volume) *</label>
+        <select class="form-control" id="p-volume"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Co-Authors (select multiple with Ctrl/Cmd+click)</label>
+        <select class="form-control" id="p-coauthors" multiple style="height:130px;"></select>
+        <small style="color:var(--gray-500);font-size:0.78rem;margin-top:4px;display:block;">Lead author will be included automatically. Select additional co-authors here.</small>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('add-paper-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addPaper()">Save Paper</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PAPER MODAL -->
+<div class="modal-backdrop" id="edit-paper-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Edit Research Paper</h2>
+      <button class="modal-close" onclick="closeModal('edit-paper-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ep-id" />
+      <div class="form-group">
+        <label class="form-label">Paper Title *</label>
+        <input class="form-control" id="ep-title" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lead Author *</label>
+        <select class="form-control" id="ep-lead-author"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Journal Issue *</label>
+        <select class="form-control" id="ep-volume"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">All Authors (Ctrl/Cmd+click to select multiple)</label>
+        <select class="form-control" id="ep-coauthors" multiple style="height:130px;"></select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('edit-paper-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditPaper()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col"><h4>SciPub Database</h4><p>Central Research Institute</p></div>
+    <div class="footer-col"><h4>Browse</h4>
+      <a href="journals.html">Journal Issues</a>
+      <a href="papers.html">Research Papers</a>
+      <a href="researchers.html">Researchers</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Central Research Institute — Scientific Publication Database</div>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+const debouncedLoad = debounce(loadPapers);
+
+async function loadPapers() {
+  const search = document.getElementById('paper-search').value;
+  const container = document.getElementById('papers-container');
+  container.innerHTML = spinner();
+  try {
+    const papers = await API.get('papers', { search });
+    if (!papers.length) { container.innerHTML = emptyState('No papers found'); return; }
+    container.innerHTML = `<div class="paper-list">${papers.map(paperCard).join('')}</div>`;
+  } catch (e) { container.innerHTML = emptyState('Failed to load papers'); }
+}
+
+function paperCard(p) {
+  const authors = p.all_authors ? p.all_authors.split(', ') : [p.lead_author_name];
+  return `
+    <div class="paper-card" onclick="viewPaper(${p.paper_id})">
+      <h3>${p.title}</h3>
+      <div class="paper-authors">
+        ${authors.map(a => `<span class="author-chip ${a === p.lead_author_name ? 'lead' : ''}">
+          ${a === p.lead_author_name ? '★ ' : ''}${a}
+        </span>`).join('')}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div>
+          <span class="paper-journal-link">📚 ${p.journal_title}</span>
+          <span class="tag ${p.format === 'Online' ? 'tag-online' : 'tag-print'}" style="margin-left:8px;font-size:0.72rem;">${p.format}</span>
+          <span style="color:var(--gray-500);font-size:0.8rem;margin-left:8px;">| ${fmtDate(p.publication_date)}</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();editPaper(${p.paper_id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deletePaper(${p.paper_id})">Delete</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function viewPaper(id) {
+  openModal('paper-detail-modal');
+  document.getElementById('paper-detail-body').innerHTML = spinner();
+  try {
+    const p = await API.get('papers', { id });
+    document.getElementById('paper-detail-body').innerHTML = `
+      <div class="detail-section">
+        <h4>Paper Information</h4>
+        <div class="detail-row"><span class="lbl">Title</span><span class="val">${p.title}</span></div>
+        <div class="detail-row"><span class="lbl">Paper ID</span><span class="val">#${p.paper_id}</span></div>
+      </div>
+      <div class="detail-section">
+        <h4>Authors</h4>
+        <div style="margin-bottom:8px;font-size:0.84rem;color:var(--gray-500);">★ = Lead Author</div>
+        ${p.authors.map(a => `
+          <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--gray-50);border-radius:8px;margin-bottom:6px;border:1px solid var(--gray-200);">
+            <div style="width:36px;height:36px;background:${a.employee_id == p.lead_author_id ? 'linear-gradient(135deg,var(--teal),var(--teal-dark))' : 'linear-gradient(135deg,var(--navy-light),var(--navy))'};border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:0.75rem;font-weight:700;flex-shrink:0;">${initials(a.name)}</div>
+            <div>
+              <div style="font-weight:700;color:var(--navy);font-size:0.9rem;">${a.name} ${a.employee_id == p.lead_author_id ? '<span style="color:var(--teal);font-size:0.78rem;">(Lead Author)</span>' : '<span style="color:var(--gray-500);font-size:0.78rem;">(Co-Author)</span>'}</div>
+              <div style="color:var(--gray-500);font-size:0.8rem;">🏢 ${a.office_address}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="detail-section">
+        <h4>Publication Details</h4>
+        <div class="detail-row"><span class="lbl">Journal</span><span class="val">${p.journal_title}</span></div>
+        <div class="detail-row"><span class="lbl">Volume ID</span><span class="val">#${p.volume_id}</span></div>
+        <div class="detail-row"><span class="lbl">Published</span><span class="val">${fmtDate(p.publication_date)}</span></div>
+        <div class="detail-row"><span class="lbl">Format</span><span class="val"><span class="tag ${p.format === 'Online' ? 'tag-online' : 'tag-print'}">${p.format}</span></span></div>
+      </div>
+    `;
+  } catch (e) { document.getElementById('paper-detail-body').innerHTML = '<p>Failed to load paper details.</p>'; }
+}
+
+async function loadResearchers(selectId, selectedId = null) {
+  const rs = await API.get('researchers');
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = rs.map(r => `<option value="${r.employee_id}" ${r.employee_id == selectedId ? 'selected' : ''}>${r.name}</option>`).join('');
+  return rs;
+}
+async function loadVolumes(selectId, selectedId = null) {
+  const jj = await API.get('journals');
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = jj.map(j => `<option value="${j.volume_id}" ${j.volume_id == selectedId ? 'selected' : ''}>${j.title} (${fmtDate(j.publication_date)})</option>`).join('');
+}
+
+async function openAddModal() {
+  await Promise.all([loadResearchers('p-lead-author'), loadResearchers('p-coauthors'), loadVolumes('p-volume')]);
+  openModal('add-paper-modal');
+}
+
+async function addPaper() {
+  const coSel = document.getElementById('p-coauthors');
+  const coAuthors = Array.from(coSel.selectedOptions).map(o => parseInt(o.value));
+  const data = {
+    title: document.getElementById('p-title').value.trim(),
+    lead_author_id: parseInt(document.getElementById('p-lead-author').value),
+    volume_id: parseInt(document.getElementById('p-volume').value),
+    author_ids: coAuthors
+  };
+  if (!data.title) { showToast('Please enter a title', 'error'); return; }
+  const res = await API.post('papers', data);
+  if (res.success) { showToast('Paper added!'); closeModal('add-paper-modal'); loadPapers(); }
+  else showToast(res.error || 'Failed', 'error');
+}
+
+async function editPaper(id) {
+  const p = await API.get('papers', { id });
+  document.getElementById('ep-id').value = p.paper_id;
+  document.getElementById('ep-title').value = p.title;
+  await Promise.all([loadResearchers('ep-lead-author', p.lead_author_id), loadVolumes('ep-volume', p.volume_id)]);
+  const allRes = await loadResearchers('ep-coauthors');
+  const authorIds = p.authors.map(a => a.employee_id);
+  Array.from(document.getElementById('ep-coauthors').options).forEach(o => {
+    o.selected = authorIds.includes(parseInt(o.value));
+  });
+  openModal('edit-paper-modal');
+}
+
+async function saveEditPaper() {
+  const id = document.getElementById('ep-id').value;
+  const coSel = document.getElementById('ep-coauthors');
+  const coAuthors = Array.from(coSel.selectedOptions).map(o => parseInt(o.value));
+  const data = {
+    title: document.getElementById('ep-title').value.trim(),
+    lead_author_id: parseInt(document.getElementById('ep-lead-author').value),
+    volume_id: parseInt(document.getElementById('ep-volume').value),
+    author_ids: coAuthors
+  };
+  const res = await API.put('papers', id, data);
+  if (res.success) { showToast('Paper updated!'); closeModal('edit-paper-modal'); loadPapers(); }
+  else showToast('Failed to update', 'error');
+}
+
+async function deletePaper(id) {
+  if (!confirm('Delete this research paper?')) return;
+  const res = await API.delete('papers', id);
+  if (res.success) { showToast('Paper deleted'); loadPapers(); }
+  else showToast('Failed', 'error');
+}
+
+loadPapers();
+</script>
+</body>
+</html>

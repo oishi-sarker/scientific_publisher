@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Equipment — SciPub Database</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="contact-items">
+      <div class="contact-item"><span>✉</span><span>editor@scipub-institute.edu</span></div>
+      <div class="contact-item"><span>📞</span><span>Ext. +1-800-SCI-PUB</span></div>
+    </div>
+    <span>Central Research Institute Publication Database</span>
+  </div>
+</div>
+
+<header>
+  <div class="nav-inner">
+    <a href="../index.html" class="logo">
+      <div class="logo-icon">SP</div>
+      <div class="logo-text">
+        <strong>SciPub Database</strong>
+        <small>Central Research Institute</small>
+      </div>
+    </a>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+    <nav>
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="journals.html" class="nav-link">Journal Issues</a>
+      <a href="papers.html" class="nav-link">Research Papers</a>
+      <a href="researchers.html" class="nav-link">Researchers</a>
+      <a href="equipment.html" class="nav-link active">Lab Equipment</a>
+      <a href="reports.html" class="nav-link">Reports</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-wrapper">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:8px;">
+    <div>
+      <div class="page-title">🔬 Lab Equipment</div>
+      <div class="page-subtitle">All lab equipment at the institute — click to see which researchers are skilled in each</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('add-eq-modal')">+ Add Equipment</button>
+  </div>
+
+  <div id="equipment-container"><div class="spinner"></div></div>
+</div>
+
+<!-- EQUIPMENT DETAIL MODAL -->
+<div class="modal-backdrop" id="eq-detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="eq-detail-title">Equipment Details</h2>
+      <button class="modal-close" onclick="closeModal('eq-detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="eq-detail-body"></div>
+  </div>
+</div>
+
+<!-- ADD EQUIPMENT MODAL -->
+<div class="modal-backdrop" id="add-eq-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add Lab Equipment</h2>
+      <button class="modal-close" onclick="closeModal('add-eq-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Equipment Name *</label>
+        <input class="form-control" id="eq-name" placeholder="e.g., Electron Microscope" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Calibration Standard *</label>
+        <select class="form-control" id="eq-cal">
+          <option value="ISO 17025">ISO 17025</option>
+          <option value="NIST-Traceable">NIST-Traceable</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('add-eq-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addEquipment()">Save Equipment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT EQUIPMENT MODAL -->
+<div class="modal-backdrop" id="edit-eq-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Edit Equipment</h2>
+      <button class="modal-close" onclick="closeModal('edit-eq-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="eeq-id" />
+      <div class="form-group">
+        <label class="form-label">Equipment Name *</label>
+        <input class="form-control" id="eeq-name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Calibration Standard *</label>
+        <select class="form-control" id="eeq-cal">
+          <option value="ISO 17025">ISO 17025</option>
+          <option value="NIST-Traceable">NIST-Traceable</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('edit-eq-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditEq()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col"><h4>SciPub Database</h4><p>Central Research Institute</p></div>
+    <div class="footer-col"><h4>Browse</h4>
+      <a href="journals.html">Journal Issues</a>
+      <a href="papers.html">Research Papers</a>
+      <a href="researchers.html">Researchers</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Central Research Institute — Scientific Publication Database</div>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+const EQ_ICONS = {
+  'Electron Microscope': '🔭', 'Gas Chromatograph': '⚗️',
+  'Mass Spectrometer': '📡', 'NMR Spectrometer': '🧲',
+  'Flow Cytometer': '🔬', 'X-Ray Diffractometer': '☢️',
+  'PCR Machine': '🧬', 'Centrifuge': '🌀'
+};
+
+async function loadEquipment() {
+  const c = document.getElementById('equipment-container');
+  c.innerHTML = spinner();
+  try {
+    const eqs = await API.get('equipment');
+    if (!eqs.length) { c.innerHTML = emptyState('No equipment found'); return; }
+    c.innerHTML = `
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Equipment</th>
+                <th>Calibration Standard</th>
+                <th>Skilled Researchers</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${eqs.map(eqRow).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } catch(e) { c.innerHTML = emptyState('Failed to load equipment'); }
+}
+
+function eqRow(e) {
+  const icon = EQ_ICONS[e.name] || '🧪';
+  return `
+    <tr style="cursor:pointer;" onclick="viewEquipment(${e.equipment_id})">
+      <td>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.4rem;">${icon}</span>
+          <div>
+            <div style="font-weight:700;color:var(--navy);">${e.name}</div>
+            <div style="font-size:0.78rem;color:var(--gray-500);">ID #${e.equipment_id}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="tag tag-teal">${e.calibration_standard}</span></td>
+      <td>
+        <span style="font-weight:700;color:var(--teal);font-size:1.05rem;">${e.researcher_count}</span>
+        <span style="color:var(--gray-500);font-size:0.85rem;"> researcher${e.researcher_count != 1 ? 's' : ''}</span>
+      </td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();editEq(${e.equipment_id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteEq(${e.equipment_id})">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+async function viewEquipment(id) {
+  openModal('eq-detail-modal');
+  document.getElementById('eq-detail-body').innerHTML = spinner();
+  try {
+    const e = await API.get('equipment', { id });
+    document.getElementById('eq-detail-title').textContent = e.name;
+    document.getElementById('eq-detail-body').innerHTML = `
+      <div class="detail-section">
+        <h4>Equipment Details</h4>
+        <div style="font-size:3rem;text-align:center;margin-bottom:12px;">${EQ_ICONS[e.name] || '🧪'}</div>
+        <div class="detail-row"><span class="lbl">Name</span><span class="val">${e.name}</span></div>
+        <div class="detail-row"><span class="lbl">Equipment ID</span><span class="val">#${e.equipment_id}</span></div>
+        <div class="detail-row"><span class="lbl">Calibration</span><span class="val"><span class="tag tag-teal">${e.calibration_standard}</span></span></div>
+      </div>
+      <div class="detail-section">
+        <h4>Researchers Skilled in This Equipment (${e.skilled_researchers.length})</h4>
+        ${e.skilled_researchers.length === 0 ? '<p style="color:var(--gray-500);font-size:0.85rem;">No researchers currently skilled.</p>' :
+          e.skilled_researchers.map(r => `
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--gray-50);border-radius:8px;margin-bottom:6px;border:1px solid var(--gray-200);">
+              <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:0.75rem;font-weight:700;flex-shrink:0;">${initials(r.name)}</div>
+              <div>
+                <div style="font-weight:700;color:var(--navy);font-size:0.9rem;">${r.name}</div>
+                <div style="color:var(--gray-500);font-size:0.78rem;">🏢 ${r.office_address}</div>
+              </div>
+            </div>
+          `).join('')}
+      </div>
+    `;
+  } catch(e) { document.getElementById('eq-detail-body').innerHTML = '<p>Failed.</p>'; }
+}
+
+async function addEquipment() {
+  const data = {
+    name: document.getElementById('eq-name').value.trim(),
+    calibration_standard: document.getElementById('eq-cal').value
+  };
+  if (!data.name) { showToast('Name is required', 'error'); return; }
+  const res = await API.post('equipment', data);
+  if (res.success) { showToast('Equipment added!'); closeModal('add-eq-modal'); loadEquipment(); document.getElementById('eq-name').value = ''; }
+  else showToast(res.error || 'Failed', 'error');
+}
+
+async function editEq(id) {
+  const e = await API.get('equipment', { id });
+  document.getElementById('eeq-id').value = e.equipment_id;
+  document.getElementById('eeq-name').value = e.name;
+  document.getElementById('eeq-cal').value = e.calibration_standard;
+  openModal('edit-eq-modal');
+}
+
+async function saveEditEq() {
+  const id = document.getElementById('eeq-id').value;
+  const data = {
+    name: document.getElementById('eeq-name').value.trim(),
+    calibration_standard: document.getElementById('eeq-cal').value
+  };
+  const res = await API.put('equipment', id, data);
+  if (res.success) { showToast('Equipment updated!'); closeModal('edit-eq-modal'); loadEquipment(); }
+  else showToast('Failed', 'error');
+}
+
+async function deleteEq(id) {
+  if (!confirm('Delete this equipment?')) return;
+  const res = await API.delete('equipment', id);
+  if (res.success) { showToast('Equipment deleted'); loadEquipment(); }
+  else showToast('Failed', 'error');
+}
+
+loadEquipment();
+</script>
+</body>
+</html>

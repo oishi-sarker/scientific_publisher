@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journal Issues — SciPub Database</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="contact-items">
+      <div class="contact-item"><span>✉</span><span>editor@scipub-institute.edu</span></div>
+      <div class="contact-item"><span>📞</span><span>Ext. +1-800-SCI-PUB</span></div>
+    </div>
+    <span>Central Research Institute Publication Database</span>
+  </div>
+</div>
+
+<header>
+  <div class="nav-inner">
+    <a href="../index.html" class="logo">
+      <div class="logo-icon">SP</div>
+      <div class="logo-text">
+        <strong>SciPub Database</strong>
+        <small>Central Research Institute</small>
+      </div>
+    </a>
+    <button class="hamburger"><span></span><span></span><span></span></button>
+    <nav>
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="journals.html" class="nav-link active">Journal Issues</a>
+      <a href="papers.html" class="nav-link">Research Papers</a>
+      <a href="researchers.html" class="nav-link">Researchers</a>
+      <a href="equipment.html" class="nav-link">Lab Equipment</a>
+      <a href="reports.html" class="nav-link">Reports</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-wrapper">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:8px;">
+    <div>
+      <div class="page-title">📚 Journal Issues</div>
+      <div class="page-subtitle">Browse all published journal issues from the institute</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('add-journal-modal')">+ Add Journal Issue</button>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="icon">🔍</span>
+      <input class="search-input" id="journal-search" placeholder="Search by title or editor…" oninput="debouncedLoad()" />
+    </div>
+    <select class="filter-select" id="journal-format" onchange="loadJournals()">
+      <option value="">All Formats</option>
+      <option value="Online">Online</option>
+      <option value="Print">Print</option>
+    </select>
+  </div>
+
+  <div id="journals-container"><div class="spinner"></div></div>
+</div>
+
+<!-- JOURNAL DETAIL MODAL -->
+<div class="modal-backdrop" id="journal-detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="jd-title">Journal Details</h2>
+      <button class="modal-close" onclick="closeModal('journal-detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="journal-detail-body"></div>
+  </div>
+</div>
+
+<!-- ADD JOURNAL MODAL -->
+<div class="modal-backdrop" id="add-journal-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Add New Journal Issue</h2>
+      <button class="modal-close" onclick="closeModal('add-journal-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Journal Title *</label>
+        <input class="form-control" id="j-title" placeholder="e.g., Journal of Applied Sciences" />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Publication Date *</label>
+          <input class="form-control" id="j-date" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Format *</label>
+          <select class="form-control" id="j-format">
+            <option value="Online">Online</option>
+            <option value="Print">Print</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Editor-in-Chief *</label>
+        <select class="form-control" id="j-editor"></select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('add-journal-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="addJournal()">Save Journal Issue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT JOURNAL MODAL -->
+<div class="modal-backdrop" id="edit-journal-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Edit Journal Issue</h2>
+      <button class="modal-close" onclick="closeModal('edit-journal-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ej-id" />
+      <div class="form-group">
+        <label class="form-label">Journal Title *</label>
+        <input class="form-control" id="ej-title" />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Publication Date *</label>
+          <input class="form-control" id="ej-date" type="date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Format *</label>
+          <select class="form-control" id="ej-format">
+            <option value="Online">Online</option>
+            <option value="Print">Print</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Editor-in-Chief *</label>
+        <select class="form-control" id="ej-editor"></select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="closeModal('edit-journal-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditJournal()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col"><h4>SciPub Database</h4><p>Central Research Institute</p></div>
+    <div class="footer-col"><h4>Browse</h4>
+      <a href="journals.html">Journal Issues</a>
+      <a href="papers.html">Research Papers</a>
+      <a href="researchers.html">Researchers</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Central Research Institute — Scientific Publication Database</div>
+</footer>
+
+<script src="../js/app.js"></script>
+<script>
+const debouncedLoad = debounce(loadJournals);
+
+async function loadJournals() {
+  const search = document.getElementById('journal-search').value;
+  const format = document.getElementById('journal-format').value;
+  const container = document.getElementById('journals-container');
+  container.innerHTML = spinner();
+  try {
+    const journals = await API.get('journals', { search, format });
+    if (!journals.length) { container.innerHTML = emptyState('No journal issues found'); return; }
+    container.innerHTML = `<div class="journal-grid">${journals.map(journalCard).join('')}</div>`;
+  } catch (e) { container.innerHTML = emptyState('Failed to load journals'); }
+}
+
+function journalCard(j) {
+  return `
+    <div class="journal-card" onclick="viewJournal(${j.volume_id})">
+      <div class="journal-card-top">
+        <span class="format-badge">${j.format}</span>
+        <h3>${j.title}</h3>
+      </div>
+      <div class="journal-card-body">
+        <div class="journal-meta-row">
+          <div class="journal-meta-item">📅 <strong>${fmtDate(j.publication_date)}</strong></div>
+          <div class="journal-meta-item">✏️ <strong>${j.editor_name}</strong></div>
+        </div>
+      </div>
+      <div class="journal-card-footer">
+        <span class="paper-count-badge">📄 ${j.paper_count} paper${j.paper_count != 1 ? 's' : ''}</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();editJournal(${j.volume_id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteJournal(${j.volume_id})">Delete</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function viewJournal(id) {
+  openModal('journal-detail-modal');
+  document.getElementById('journal-detail-body').innerHTML = spinner();
+  try {
+    const j = await API.get('journals', { id });
+    document.getElementById('jd-title').textContent = j.title;
+    document.getElementById('journal-detail-body').innerHTML = `
+      <div class="detail-section">
+        <h4>Journal Information</h4>
+        <div class="detail-row"><span class="lbl">Title</span><span class="val">${j.title}</span></div>
+        <div class="detail-row"><span class="lbl">Volume ID</span><span class="val">${j.volume_id}</span></div>
+        <div class="detail-row"><span class="lbl">Publication Date</span><span class="val">${fmtDate(j.publication_date)}</span></div>
+        <div class="detail-row"><span class="lbl">Format</span><span class="val"><span class="tag ${j.format === 'Online' ? 'tag-online' : 'tag-print'}">${j.format}</span></span></div>
+      </div>
+      <div class="detail-section">
+        <h4>Editor-in-Chief</h4>
+        <div class="detail-row"><span class="lbl">Name</span><span class="val">${j.editor_name}</span></div>
+        <div class="detail-row"><span class="lbl">Employee ID</span><span class="val">#${j.editor_id}</span></div>
+        <div class="detail-row"><span class="lbl">Office</span><span class="val">${j.editor_office}</span></div>
+      </div>
+      <div class="detail-section">
+        <h4>Research Papers (${j.papers.length})</h4>
+        ${j.papers.length === 0 ? '<p style="color:var(--gray-500);font-size:0.88rem;">No papers in this issue yet.</p>' :
+          j.papers.map(p => `
+            <div style="padding:12px;background:var(--gray-50);border-radius:8px;margin-bottom:8px;border:1px solid var(--gray-200);">
+              <div style="font-family:'Merriweather',serif;font-size:0.9rem;font-weight:700;color:var(--navy);margin-bottom:6px;">${p.title}</div>
+              <div class="paper-authors">
+                ${p.authors.map(a => `<span class="author-chip ${a.employee_id == p.lead_author_id ? 'lead' : ''}">${a.employee_id == p.lead_author_id ? '★ ' : ''}${a.name}</span>`).join('')}
+              </div>
+            </div>
+          `).join('')}
+      </div>
+    `;
+  } catch (e) { document.getElementById('journal-detail-body').innerHTML = '<p>Failed to load journal details.</p>'; }
+}
+
+async function loadResearcherOptions(selectId, selectedId = null) {
+  const researchers = await API.get('researchers');
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = researchers.map(r => `<option value="${r.employee_id}" ${r.employee_id == selectedId ? 'selected' : ''}>${r.name}</option>`).join('');
+}
+
+async function addJournal() {
+  const data = {
+    title: document.getElementById('j-title').value.trim(),
+    publication_date: document.getElementById('j-date').value,
+    format: document.getElementById('j-format').value,
+    editor_in_chief_id: document.getElementById('j-editor').value
+  };
+  if (!data.title || !data.publication_date) { showToast('Please fill in all required fields', 'error'); return; }
+  const res = await API.post('journals', data);
+  if (res.success) { showToast('Journal issue added successfully!'); closeModal('add-journal-modal'); loadJournals(); }
+  else showToast(res.error || 'Failed to add journal', 'error');
+}
+
+async function editJournal(id) {
+  const j = await API.get('journals', { id });
+  document.getElementById('ej-id').value = j.volume_id;
+  document.getElementById('ej-title').value = j.title;
+  document.getElementById('ej-date').value = j.publication_date;
+  document.getElementById('ej-format').value = j.format;
+  await loadResearcherOptions('ej-editor', j.editor_id);
+  openModal('edit-journal-modal');
+}
+
+async function saveEditJournal() {
+  const id = document.getElementById('ej-id').value;
+  const data = {
+    title: document.getElementById('ej-title').value.trim(),
+    publication_date: document.getElementById('ej-date').value,
+    format: document.getElementById('ej-format').value,
+    editor_in_chief_id: document.getElementById('ej-editor').value
+  };
+  const res = await API.put('journals', id, data);
+  if (res.success) { showToast('Journal updated!'); closeModal('edit-journal-modal'); loadJournals(); }
+  else showToast('Failed to update', 'error');
+}
+
+async function deleteJournal(id) {
+  if (!confirm('Delete this journal issue? All its papers will also be deleted.')) return;
+  const res = await API.delete('journals', id);
+  if (res.success) { showToast('Journal deleted'); loadJournals(); }
+  else showToast('Failed to delete', 'error');
+}
+
+// Init
+loadResearcherOptions('j-editor');
+loadJournals();
+</script>
+</body>
+</html>

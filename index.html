@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scientific Publication System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- TOP INFO BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="contact-items">
+      <div class="contact-item">
+        <span>✉</span>
+        <span>editor@scipub-institute.edu</span>
+      </div>
+      <div class="contact-item">
+        <span>📞</span>
+        <span>Ext. +1-800-SCI-PUB</span>
+      </div>
+    </div>
+    <span>Central Research Institute Publication Database</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">SP</div>
+      <div class="logo-text">
+        <strong>SciPub Database</strong>
+        <small>Central Research Institute</small>
+      </div>
+    </a>
+    <button class="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav>
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="pages/journals.html" class="nav-link">Journal Issues</a>
+      <a href="pages/papers.html" class="nav-link">Research Papers</a>
+      <a href="pages/researchers.html" class="nav-link">Researchers</a>
+      <a href="pages/equipment.html" class="nav-link">Lab Equipment</a>
+      <a href="pages/reports.html" class="nav-link">Reports</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Scientific Publication Database</h1>
+    <div class="hero-meta">
+      <span>📖 Peer Reviewed</span>
+      <span class="dot">•</span>
+      <span>🔓 Open Access</span>
+      <span class="dot">•</span>
+      <span>🌐 Multidisciplinary</span>
+      <span class="dot">•</span>
+      <span>🔍 Widely Indexed</span>
+    </div>
+    <p class="hero-desc">
+      A comprehensive database for managing research publications, researchers, lab equipment, and journal issues at the Central Research Institute. Easily browse, search, and explore all published work.
+    </p>
+    <div class="hero-badges">
+      <span class="hero-badge">ISO 17025 Equipment</span>
+      <span class="hero-badge">NIST-Traceable Standards</span>
+      <span class="hero-badge">Print & Online Journals</span>
+    </div>
+    <a href="pages/journals.html" class="hero-cta">Browse Journal Issues →</a>
+  </div>
+</section>
+
+<!-- FEATURE CARDS -->
+<div class="features-row">
+  <div class="features-inner">
+    <div class="feature-card">
+      <div class="feature-icon">📰</div>
+      <strong>Peer Reviewed</strong>
+      <small>Rigorous editorial process</small>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔓</div>
+      <strong>Open Access</strong>
+      <small>Freely available research</small>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔬</div>
+      <strong>Multidisciplinary</strong>
+      <small>Across all research domains</small>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <strong>Widely Indexed</strong>
+      <small>Discoverable globally</small>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="page-wrapper">
+
+  <!-- STATS -->
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card"><div class="s-icon">👩‍🔬</div><div class="s-val" id="stat-researchers">—</div><div class="s-lbl">Researchers</div></div>
+    <div class="stat-card"><div class="s-icon">📄</div><div class="s-val" id="stat-papers">—</div><div class="s-lbl">Research Papers</div></div>
+    <div class="stat-card"><div class="s-icon">📚</div><div class="s-val" id="stat-journals">—</div><div class="s-lbl">Journal Issues</div></div>
+    <div class="stat-card"><div class="s-icon">🧪</div><div class="s-val" id="stat-equipment">—</div><div class="s-lbl">Lab Equipment</div></div>
+    <div class="stat-card"><div class="s-icon">🌐</div><div class="s-val" id="stat-online">—</div><div class="s-lbl">Online Journals</div></div>
+    <div class="stat-card"><div class="s-icon">🖨️</div><div class="s-val" id="stat-print">—</div><div class="s-lbl">Print Journals</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;flex-wrap:wrap;" id="home-grid">
+
+    <!-- RECENT JOURNALS -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📚 Recent Journal Issues</h3>
+        <a href="pages/journals.html" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="card-body" id="recent-journals"><div class="spinner"></div></div>
+    </div>
+
+    <!-- RECENT PAPERS -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📄 Recent Research Papers</h3>
+        <a href="pages/papers.html" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="card-body" id="recent-papers"><div class="spinner"></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>SciPub Database</h4>
+      <p>Central Research Institute</p>
+      <p>Publication Management System</p>
+    </div>
+    <div class="footer-col">
+      <h4>Browse</h4>
+      <a href="pages/journals.html">Journal Issues</a>
+      <a href="pages/papers.html">Research Papers</a>
+      <a href="pages/researchers.html">Researchers</a>
+      <a href="pages/equipment.html">Lab Equipment</a>
+    </div>
+    <div class="footer-col">
+      <h4>Admin</h4>
+      <a href="pages/reports.html">Reports & Analytics</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p>✉ editor@scipub-institute.edu</p>
+      <p>📞 Ext. +1-800-SCI-PUB</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2025 Central Research Institute — Scientific Publication Database System
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+async function loadDashboard() {
+  try {
+    const data = await API.get('reports', { type: 'dashboard' });
+
+    // Stats
+    document.getElementById('stat-researchers').textContent = data.total_researchers;
+    document.getElementById('stat-papers').textContent = data.total_papers;
+    document.getElementById('stat-journals').textContent = data.total_journals;
+    document.getElementById('stat-equipment').textContent = data.total_equipment;
+    document.getElementById('stat-online').textContent = data.online_journals;
+    document.getElementById('stat-print').textContent = data.print_journals;
+
+    // Recent journals
+    const jEl = document.getElementById('recent-journals');
+    if (data.recent_journals.length === 0) { jEl.innerHTML = emptyState('No journals yet'); return; }
+    jEl.innerHTML = data.recent_journals.map(j => `
+      <div style="padding:12px 0;border-bottom:1px solid var(--gray-100);" onclick="location.href='pages/journals.html'" style="cursor:pointer">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-family:'Merriweather',serif;font-size:0.9rem;font-weight:700;color:var(--navy);margin-bottom:4px;">${j.title}</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">✏️ ${j.editor_name} &nbsp;|&nbsp; ${fmtDate(j.publication_date)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+            <span class="tag ${j.format === 'Online' ? 'tag-online' : 'tag-print'}">${j.format}</span>
+            <span class="paper-count-badge">${j.paper_count} papers</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    // Recent papers
+    const pEl = document.getElementById('recent-papers');
+    if (data.recent_papers.length === 0) { pEl.innerHTML = emptyState('No papers yet'); return; }
+    pEl.innerHTML = data.recent_papers.map(p => `
+      <div style="padding:12px 0;border-bottom:1px solid var(--gray-100);cursor:pointer;" onclick="location.href='pages/papers.html'">
+        <div style="font-family:'Merriweather',serif;font-size:0.88rem;font-weight:700;color:var(--navy);margin-bottom:5px;line-height:1.4;">${p.title}</div>
+        <div style="font-size:0.8rem;color:var(--gray-500);">
+          👤 <strong>${p.lead_author}</strong> &nbsp;|&nbsp; 📚 ${p.journal}
+          <span class="tag ${p.format === 'Online' ? 'tag-online' : 'tag-print'}" style="margin-left:6px;font-size:0.7rem;">${p.format}</span>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    showToast('Failed to load dashboard data. Is the backend running?', 'error');
+    console.error(e);
+  }
+}
+
+// Responsive home grid
+function fixHomeGrid() {
+  const grid = document.getElementById('home-grid');
+  if (window.innerWidth < 768) {
+    grid.style.gridTemplateColumns = '1fr';
+  } else {
+    grid.style.gridTemplateColumns = '1fr 1fr';
+  }
+}
+window.addEventListener('resize', fixHomeGrid);
+fixHomeGrid();
+
+loadDashboard();
+</script>
+</body>
+</html>
